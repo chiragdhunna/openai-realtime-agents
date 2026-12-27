@@ -74,8 +74,18 @@ function spokenAnswer(text: string, citations: ReadonlyMap<string, Citation>) {
       }
       if (!/^[,;\s]*$/.test(before)) break;
     }
-  } else if (last?.standalone && !tail.trim() && /[.!?]\s+$/.test(last.before)) {
-    last.spoken = '';
+  } else if (last?.standalone && !tail.trim()) {
+    // Multiple standalone citations can follow a finished sentence without
+    // parentheses. Require every link in the suffix to be a source label.
+    for (let i = links.length - 1; i >= 0 && links[i].standalone; i--) {
+      const { before } = links[i];
+      if (/[.!?]\s+$/.test(before)) {
+        tail = before.trimEnd();
+        links.length = i;
+        break;
+      }
+      if (!/^[,;\s]+$/.test(before)) break;
+    }
   }
   const answer = (links.map(({ before, spoken }) => before + spoken).join('') + tail)
     .replace(/(?<!\w)\*\*(?!\s)([^*]+)(?<!\s)\*\*(?!\w)/g, '$1')

@@ -222,6 +222,30 @@ test('a trailing source group matches each label to its own destination', async 
   );
 });
 
+test('consecutive trailing source links stay out of speech without losing answer links', async (t) => {
+  process.env.ENABLE_WEB_SEARCH = 'true';
+  const timetable = { url: 'https://example.org/times', title: 'Example · Timetable' };
+  const sources = [source, timetable];
+  const answer = message(sources.map((entry) => ({ ...citation, ...entry })));
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ status: 'completed', output: [call, answer] }),
+  );
+  const check = async (text: string, expected: string) => {
+    answer.content[0].text = text;
+    assert.deepEqual(await (await post(request)).json(), { answer: expected, sources });
+  };
+  const first = `[example.com](${source.url})`;
+  const second = `[Example](${timetable.url})`;
+  for (const separator of [' ', ', ', '; ', '\n']) {
+    await check(`The launch is tomorrow. ${first}${separator}${second}`, 'The launch is tomorrow.');
+  }
+  await check(`The two sites are ${first}, ${second}`, 'The two sites are example.com, Example');
+  await check(
+    `Tomorrow. ${first}, [check the timetable](${timetable.url})`,
+    'Tomorrow. example.com, check the timetable',
+  );
+});
+
 test('a single word remaining after www is still part of the answer', async (t) => {
   process.env.ENABLE_WEB_SEARCH = 'true';
   const url = 'https://www.news/';
