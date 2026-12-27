@@ -45,7 +45,8 @@ export async function fetchEphemeralKey(expected: Models): Promise<string> {
       'Could not create a Realtime session. Check the server API key and model access.',
     );
   }
-  const { value, models } = await response.json();
+  // A proxy or interrupted response can return HTTP 200 without a JSON object.
+  const { value, models } = (await response.json().catch(() => null)) ?? {};
   if (typeof value !== 'string' || !value.startsWith('ek_')) {
     throw new SessionSetupError('Missing Realtime client secret.');
   }
