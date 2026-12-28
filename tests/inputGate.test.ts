@@ -44,6 +44,8 @@ test('matches case and canonical variants of a complete wake phrase in either di
   for (const [phrase, spoken] of [
     ['Hey Café', 'hey CAFE\u0301'],
     ['J\u030c', 'j\u030c'],
+    ['ΣΟΣ', 'σοσ'],
+    ['σος', 'σοσ'],
     ['ガイド', 'カ\u3099イト\u3099'],
     ['안녕', '안녕'],
     ['Hey,  Café!', 'hey,  cafe\u0301!'],
